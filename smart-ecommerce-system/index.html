@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexStock — Smart E-Commerce Order &amp; Inventory Management</title>
+  <meta name="description" content="Enterprise SaaS admin dashboard for real-time e-commerce order tracking, revenue analytics, and multi-warehouse inventory management.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <a href="#overview" class="brand" data-nav="overview">
+          <span class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="36" height="36" rx="10" fill="url(#brandGrad)"/>
+              <path d="M18 8L27 13V23L18 28L9 23V13L18 8Z" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M18 18L27 13M18 18V28M18 18L9 13" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+              <defs>
+                <linearGradient id="brandGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#4F46E5"/>
+                  <stop offset="1" stop-color="#0EA5E9"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">NexStock <span class="brand-tag">PRO</span></span>
+            <span class="brand-sub">Commerce Ops</span>
+          </span>
+        </a>
+        <button type="button" class="icon-btn sidebar-collapse-btn" id="sidebarCollapseBtn" aria-label="Collapse sidebar" title="Collapse sidebar">
+          <i data-lucide="panel-left-close"></i>
+        </button>
+        <button type="button" class="icon-btn sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close navigation">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group">
+          <span class="nav-group-label">Core</span>
+          <button type="button" class="nav-item is-active" data-view="overview" aria-current="page">
+            <i data-lucide="layout-dashboard"></i>
+            <span class="nav-label">Overview</span>
+          </button>
+          <button type="button" class="nav-item" data-view="orders">
+            <i data-lucide="shopping-bag"></i>
+            <span class="nav-label">Orders</span>
+            <span class="nav-badge" id="navOrdersBadge">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="inventory">
+            <i data-lucide="warehouse"></i>
+            <span class="nav-label">Inventory</span>
+            <span class="nav-badge nav-badge--warning" id="navAlertsBadge">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="products">
+            <i data-lucide="package"></i>
+            <span class="nav-label">Products</span>
+          </button>
+          <button type="button" class="nav-item" data-view="forecasting">
+            <i data-lucide="sparkles"></i>
+            <span class="nav-label">Forecasting</span>
+            <span class="nav-badge nav-badge--accent">AI</span>
+          </button>
+          <button type="button" class="nav-item" data-view="analytics">
+            <i data-lucide="bar-chart-3"></i>
+            <span class="nav-label">Analytics &amp; Reports</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-group-label">Operations</span>
+          <button type="button" class="nav-item" data-view="customers">
+            <i data-lucide="users"></i>
+            <span class="nav-label">Customers</span>
+          </button>
+          <button type="button" class="nav-item" data-view="suppliers">
+            <i data-lucide="truck"></i>
+            <span class="nav-label">Suppliers</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-group-label">System</span>
+          <button type="button" class="nav-item" data-view="settings">
+            <i data-lucide="settings"></i>
+            <span class="nav-label">Settings</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="store-health-card" id="storeSyncCard" data-view-jump="inventory" title="View Multi-Warehouse Stock">
+          <span class="status-dot status-dot--live" aria-hidden="true"></span>
+          <span class="store-health-info">
+            <span class="store-health-title">3 Warehouses Synced</span>
+            <span class="store-health-meta">US-East • US-West • EU</span>
+          </span>
+          <i data-lucide="chevron-right"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="main-wrapper">
+      <!-- Top Navigation Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu" aria-expanded="false">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="topbar-title-group">
+            <span class="topbar-breadcrumb" id="topbarBreadcrumb">Dashboard</span>
+            <h1 class="topbar-title" id="topbarTitle">Overview</h1>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Global Search -->
+          <div class="search-wrapper" id="globalSearchWrapper">
+            <div class="search-input-box">
+              <i data-lucide="search" class="search-icon"></i>
+              <input type="search" id="globalSearchInput" class="search-input" placeholder="Search orders, SKUs, customers..." autocomplete="off" aria-label="Search orders, SKUs, and customers">
+              <button type="button" class="search-clear-btn" id="searchClearBtn" hidden aria-label="Clear search">
+                <i data-lucide="x"></i>
+              </button>
+              <kbd class="search-shortcut" aria-hidden="true">Ctrl K</kbd>
+            </div>
+            <div class="search-dropdown" id="searchDropdown" hidden role="listbox" aria-label="Search results"></div>
+          </div>
+
+          <!-- Mobile Search Button -->
+          <button type="button" class="icon-btn mobile-search-toggle" id="mobileSearchBtn" aria-label="Search">
+            <i data-lucide="search"></i>
+          </button>
+
+          <!-- Primary CTA -->
+          <button type="button" class="btn btn-primary btn-sm topbar-cta" id="topbarNewOrderBtn">
+            <i data-lucide="plus"></i>
+            <span>New Order</span>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button type="button" class="icon-btn theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Switch color theme">
+            <i data-lucide="moon" class="theme-icon-moon"></i>
+            <i data-lucide="sun" class="theme-icon-sun"></i>
+          </button>
+
+          <!-- Notifications Dropdown -->
+          <div class="popover-wrapper" id="notificationWrapper">
+            <button type="button" class="icon-btn" id="notificationBtn" aria-label="Notifications" aria-expanded="false" aria-haspopup="true">
+              <i data-lucide="bell"></i>
+              <span class="notif-badge" id="notifBadge">4</span>
+            </button>
+            <div class="popover popover--notifications" id="notificationPopover" hidden role="dialog" aria-label="Notifications">
+              <div class="popover-header">
+                <div>
+                  <h2 class="popover-title">Notifications</h2>
+                  <span class="popover-sub" id="notifUnreadText">4 unread alerts</span>
+                </div>
+                <button type="button" class="text-btn" id="markAllReadBtn">Mark all read</button>
+              </div>
+              <div class="popover-body notification-list" id="notificationList"></div>
+              <div class="popover-footer">
+                <button type="button" class="btn btn-ghost btn-sm btn-full" id="notifViewAlertsBtn">
+                  Review Inventory Alerts
+                  <i data-lucide="arrow-right"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile Dropdown -->
+          <div class="popover-wrapper" id="profileWrapper">
+            <button type="button" class="profile-btn" id="profileBtn" aria-label="User menu" aria-expanded="false" aria-haspopup="true">
+              <img src="assets/images/avatar-admin.svg" alt="Alex Mercer" class="profile-avatar">
+              <span class="profile-meta">
+                <span class="profile-name" id="topbarProfileName">Alex Mercer</span>
+                <span class="profile-role" id="topbarProfileRole">Ops Director</span>
+              </span>
+              <i data-lucide="chevron-down" class="profile-chevron"></i>
+            </button>
+            <div class="popover popover--profile" id="profilePopover" hidden role="menu">
+              <div class="profile-popover-head">
+                <img src="assets/images/avatar-admin.svg" alt="Alex Mercer" class="profile-avatar">
+                <div>
+                  <div class="profile-name" id="popoverProfileName">Alex Mercer</div>
+                  <div class="profile-email" id="popoverProfileEmail">alex.mercer@nexstock.io</div>
+                </div>
+              </div>
+              <div class="popover-divider"></div>
+              <button type="button" class="popover-menu-item" data-profile-action="settings" role="menuitem">
+                <i data-lucide="sliders-horizontal"></i>
+                <span>Workspace Settings</span>
+              </button>
+              <button type="button" class="popover-menu-item" data-profile-action="export" role="menuitem">
+                <i data-lucide="download"></i>
+                <span>Export Daily CSV</span>
+              </button>
+              <button type="button" class="popover-menu-item" data-profile-action="theme" role="menuitem">
+                <i data-lucide="contrast"></i>
+                <span id="profileThemeLabel">Switch to Dark Mode</span>
+              </button>
+              <div class="popover-divider"></div>
+              <button type="button" class="popover-menu-item popover-menu-item--danger" data-profile-action="reset" role="menuitem">
+                <i data-lucide="rotate-ccw"></i>
+                <span>Reset Demo Data</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Mobile Search Drawer Row -->
+      <div class="mobile-search-bar" id="mobileSearchBar" hidden>
+        <div class="search-input-box">
+          <i data-lucide="search" class="search-icon"></i>
+          <input type="search" id="mobileSearchInput" class="search-input" placeholder="Search orders, SKUs, customers..." autocomplete="off" aria-label="Mobile global search">
+          <button type="button" class="icon-btn" id="mobileSearchCloseBtn" aria-label="Close search">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div class="search-dropdown search-dropdown--mobile" id="mobileSearchDropdown" hidden></div>
+      </div>
+
+      <!-- Main Viewport -->
+      <main class="main-content" id="mainContent">
+
+        <!-- =========================================================
+             VIEW 1: DASHBOARD OVERVIEW
+             ========================================================= -->
+        <section class="view-section is-active" id="view-overview" aria-labelledby="overviewHeading">
+          <div class="section-toolbar">
+            <div class="section-toolbar-left">
+              <h2 class="section-heading" id="overviewHeading">Commerce Overview</h2>
+              <p class="section-subtitle" id="overviewSubtitle">Live revenue, order fulfillment, and multi-warehouse inventory health</p>
+            </div>
+            <div class="section-toolbar-actions">
+              <div class="select-wrap">
+                <i data-lucide="calendar" class="select-icon"></i>
+                <select id="overviewPeriodSelect" class="form-select" aria-label="Select dashboard reporting period">
+                  <option value="30d" selected>Last 30 Days</option>
+                  <option value="7d">Last 7 Days</option>
+                  <option value="90d">Last 90 Days</option>
+                  <option value="1y">Year to Date</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-secondary" id="exportOverviewBtn">
+                <i data-lucide="download"></i>
+                <span>Export Report</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="quickRestockBtn">
+                <i data-lucide="package-plus"></i>
+                <span>Quick Restock</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Summary KPI Cards -->
+          <div class="kpi-grid" aria-label="Key Performance Indicators">
+            <article class="kpi-card" data-kpi="revenue">
+              <div class="kpi-card-top">
+                <span class="kpi-label">Total Revenue</span>
+                <span class="kpi-icon kpi-icon--indigo" aria-hidden="true">
+                  <i data-lucide="dollar-sign"></i>
+                </span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="kpiRevenueValue">$284,920</strong>
+                <span class="trend-pill trend-pill--up" id="kpiRevenueTrend">
+                  <i data-lucide="trending-up"></i>
+                  <span>+14.2%</span>
+                </span>
+              </div>
+              <p class="kpi-meta" id="kpiRevenueMeta">vs $249,490 previous period</p>
+            </article>
+
+            <article class="kpi-card kpi-card--interactive" data-kpi="orders" data-jump-view="orders" tabindex="0" role="button" aria-label="Total Orders, click to view all orders">
+              <div class="kpi-card-top">
+                <span class="kpi-label">Total Orders</span>
+                <span class="kpi-icon kpi-icon--sky" aria-hidden="true">
+                  <i data-lucide="shopping-cart"></i>
+                </span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="kpiOrdersValue">3,842</strong>
+                <span class="trend-pill trend-pill--up" id="kpiOrdersTrend">
+                  <i data-lucide="trending-up"></i>
+                  <span>+8.6%</span>
+                </span>
+              </div>
+              <p class="kpi-meta" id="kpiOrdersMeta">14 awaiting fulfillment</p>
+            </article>
+
+            <article class="kpi-card kpi-card--interactive" data-kpi="products" data-jump-view="products" tabindex="0" role="button" aria-label="Total Products, click to open product catalog">
+              <div class="kpi-card-top">
+                <span class="kpi-label">Total Products</span>
+                <span class="kpi-icon kpi-icon--emerald" aria-hidden="true">
+                  <i data-lucide="package-check"></i>
+                </span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="kpiProductsValue">486</strong>
+                <span class="trend-pill trend-pill--up" id="kpiProductsTrend">
+                  <i data-lucide="plus"></i>
+                  <span>18 SKUs</span>
+                </span>
+              </div>
+              <p class="kpi-meta" id="kpiProductsMeta">Across 6 active categories</p>
+            </article>
+
+            <article class="kpi-card kpi-card--interactive kpi-card--alert" data-kpi="lowstock" id="kpiLowStockCard" tabindex="0" role="button" aria-label="Low Stock Items, click to view inventory alerts">
+              <div class="kpi-card-top">
+                <span class="kpi-label">Low Stock Items</span>
+                <span class="kpi-icon kpi-icon--amber" aria-hidden="true">
+                  <i data-lucide="alert-triangle"></i>
+                </span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="kpiLowStockValue">5</strong>
+                <span class="trend-pill trend-pill--warn" id="kpiLowStockTrend">
+                  <i data-lucide="alert-circle"></i>
+                  <span>Action Needed</span>
+                </span>
+              </div>
+              <p class="kpi-meta" id="kpiLowStockMeta">2 out of stock • Click to restock</p>
+            </article>
+          </div>
+
+          <!-- Charts Section -->
+          <div class="charts-grid">
+            <!-- Revenue Analytics Chart -->
+            <article class="card chart-card chart-card--revenue">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <h3 class="card-title">Revenue Analytics</h3>
+                  <p class="card-subtitle">Gross revenue vs net margin performance</p>
+                </div>
+                <div class="segmented-control" id="revenueRangeTabs" role="group" aria-label="Revenue timeframe">
+                  <button type="button" class="seg-btn" data-range="7d">7D</button>
+                  <button type="button" class="seg-btn is-active" data-range="30d">30D</button>
+                  <button type="button" class="seg-btn" data-range="90d">90D</button>
+                  <button type="button" class="seg-btn" data-range="1y">1Y</button>
+                </div>
+              </div>
+              <div class="chart-metrics-strip">
+                <div class="mini-metric">
+                  <span class="mini-metric-label">Avg Order Value</span>
+                  <strong class="mini-metric-val" id="revenueAov">$148.50</strong>
+                </div>
+                <div class="mini-metric">
+                  <span class="mini-metric-label">Net Profit Margin</span>
+                  <strong class="mini-metric-val" id="revenueMargin">34.2%</strong>
+                </div>
+                <div class="mini-metric">
+                  <span class="mini-metric-label">Peak Revenue</span>
+                  <strong class="mini-metric-val" id="revenuePeak">$16,420</strong>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="revenueChart" aria-label="Revenue Analytics Line Chart"></canvas>
+              </div>
+            </article>
+
+            <!-- Monthly Sales Chart -->
+            <article class="card chart-card chart-card--sales">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <h3 class="card-title">Monthly Sales</h3>
+                  <p class="card-subtitle">Jan – Dec 2026 fulfillment output</p>
+                </div>
+                <div class="segmented-control" id="salesMetricTabs" role="group" aria-label="Monthly sales metric">
+                  <button type="button" class="seg-btn is-active" data-metric="revenue">Revenue</button>
+                  <button type="button" class="seg-btn" data-metric="units">Orders</button>
+                </div>
+              </div>
+              <div class="chart-metrics-strip">
+                <div class="mini-metric">
+                  <span class="mini-metric-label">Peak Month</span>
+                  <strong class="mini-metric-val" id="salesPeakMonth">Nov • $312K</strong>
+                </div>
+                <div class="mini-metric">
+                  <span class="mini-metric-label">YoY Growth</span>
+                  <strong class="mini-metric-val text-success" id="salesYoy">+19.4%</strong>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="monthlySalesChart" aria-label="Monthly Sales Bar Chart"></canvas>
+              </div>
+            </article>
+          </div>
+
+          <!-- Bottom Operations Grid -->
+          <div class="operations-grid">
+            <!-- Recent Orders Table -->
+            <article class="card recent-orders-card">
+              <div class="card-header card-header--wrap">
+                <div class="card-header-text">
+                  <h3 class="card-title">Recent Orders</h3>
+                  <p class="card-subtitle">Latest incoming &amp; fulfilled transactions</p>
+                </div>
+                <div class="card-header-actions">
+                  <div class="filter-pills" id="overviewOrderFilters" role="group" aria-label="Filter recent orders by status">
+                    <button type="button" class="filter-pill is-active" data-status="all">All</button>
+                    <button type="button" class="filter-pill" data-status="Pending">Pending</button>
+                    <button type="button" class="filter-pill" data-status="Processing">Processing</button>
+                    <button type="button" class="filter-pill" data-status="Shipped">Shipped</button>
+                    <button type="button" class="filter-pill" data-status="Completed">Completed</button>
+                  </div>
+                  <button type="button" class="text-btn" data-jump-view="orders">View all</button>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Order ID</th>
+                      <th>Customer</th>
+                      <th>Items</th>
+                      <th>Date</th>
+                      <th>Total</th>
+                      <th>Status</th>
+                      <th class="text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentOrdersBody"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <!-- Right Column: Top Selling & Inventory Alerts -->
+            <div class="side-panels-stack">
+              <!-- Top-Selling Products -->
+              <article class="card">
+                <div class="card-header">
+                  <div class="card-header-text">
+                    <h3 class="card-title">Top-Selling Products</h3>
+                    <p class="card-subtitle">Highest grossing SKUs this cycle</p>
+                  </div>
+                  <button type="button" class="text-btn" data-jump-view="products">Catalog</button>
+                </div>
+                <div class="top-products-list" id="topProductsList"></div>
+              </article>
+
+              <!-- Inventory Alerts -->
+              <article class="card" id="inventoryAlertsSection">
+                <div class="card-header">
+                  <div class="card-header-text">
+                    <div class="card-title-row">
+                      <h3 class="card-title">Inventory Alerts</h3>
+                      <span class="status-pill status-pill--warning" id="alertsHeaderBadge">5 Low</span>
+                    </div>
+                    <p class="card-subtitle">SKUs at or below safety reorder threshold</p>
+                  </div>
+                  <button type="button" class="text-btn" data-jump-view="inventory">Manage</button>
+                </div>
+                <div class="alerts-list" id="inventoryAlertsList"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 2: ORDERS MANAGEMENT
+             ========================================================= -->
+        <section class="view-section" id="view-orders" aria-labelledby="ordersHeading" hidden>
+          <div class="section-toolbar">
+            <div class="section-toolbar-left">
+              <h2 class="section-heading" id="ordersHeading">Orders Management</h2>
+              <p class="section-subtitle">Track, fulfill, inspect, and update customer orders in real time</p>
+            </div>
+            <div class="section-toolbar-actions">
+              <button type="button" class="btn btn-secondary" id="exportOrdersBtn">
+                <i data-lucide="download"></i>
+                <span>Export CSV</span>
+              </button>
+              <button type="button" class="btn btn-primary" id="ordersNewOrderBtn">
+                <i data-lucide="plus"></i>
+                <span>Create Order</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="summary-strip" id="ordersSummaryStrip"></div>
+
+          <article class="card">
+            <div class="table-controls">
+              <div class="filter-pills" id="fullOrderStatusFilters" role="group" aria-label="Filter orders by status">
+                <button type="button" class="filter-pill is-active" data-status="all">All Orders</button>
+                <button type="button" class="filter-pill" data-status="Pending">Pending</button>
+                <button type="button" class="filter-pill" data-status="Processing">Processing</button>
+                <button type="button" class="filter-pill" data-status="Shipped">Shipped</button>
+                <button type="button" class="filter-pill" data-status="Completed">Completed</button>
+                <button type="button" class="filter-pill" data-status="Cancelled">Cancelled</button>
+              </div>
+              <div class="table-controls-right">
+                <div class="inline-search">
+                  <i data-lucide="search"></i>
+                  <input type="search" id="ordersSearchInput" placeholder="Filter by order ID or customer..." aria-label="Filter orders">
+                </div>
+                <select id="ordersPaymentFilter" class="form-select" aria-label="Filter by payment status">
+                  <option value="all">All Payments</option>
+                  <option value="Paid">Paid</option>
+                  <option value="Authorized">Authorized</option>
+                  <option value="Pending">Payment Pending</option>
+                  <option value="Refunded">Refunded</option>
+                </select>
+                <select id="ordersSortSelect" class="form-select" aria-label="Sort orders">
+                  <option value="newest">Newest First</option>
+                  <option value="highest">Highest Total</option>
+                  <option value="lowest">Lowest Total</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer Details</th>
+                    <th>Items Ordered</th>
+                    <th>Order Date</th>
+                    <th>Total Amount</th>
+                    <th>Payment Status</th>
+                    <th>Delivery Status</th>
+                    <th class="text-right">Manage</th>
+                  </tr>
+                </thead>
+                <tbody id="fullOrdersBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- =========================================================
+             VIEW 3: INVENTORY & WAREHOUSES
+             ========================================================= -->
+        <section class="view-section" id="view-inventory" aria-labelledby="inventoryHeading" hidden>
+          <div class="section-toolbar">
+            <div class="section-toolbar-left">
+              <h2 class="section-heading" id="inventoryHeading">Inventory &amp; Stock Control</h2>
+              <p class="section-subtitle">Monitor SKU availability, record stock-in / stock-out movements, and track audit history</p>
+            </div>
+            <div class="section-toolbar-actions">
+              <button type="button" class="btn btn-secondary" id="inventoryStockInBtn">
+                <i data-lucide="arrow-down-left"></i>
+                <span>Stock In (+)</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="inventoryStockOutBtn">
+                <i data-lucide="arrow-up-right"></i>
+                <span>Stock Out (-)</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="restockAllCriticalBtn">
+                <i data-lucide="zap"></i>
+                <span>Restock All Low</span>
+              </button>
+              <button type="button" class="btn btn-primary" id="inventoryAddProductBtn">
+                <i data-lucide="plus"></i>
+                <span>Add SKU</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="demo-banner demo-banner--warning" id="inventoryAlertBanner" hidden>
+            <div class="demo-banner-icon">
+              <i data-lucide="alert-triangle"></i>
+            </div>
+            <div class="demo-banner-content">
+              <strong id="inventoryAlertBannerTitle">Low-Stock Attention Needed</strong>
+              <span id="inventoryAlertBannerText">Some SKUs are below their reorder threshold.</span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="bannerFilterLowBtn">Show Low Stock</button>
+          </div>
+
+          <div class="summary-strip" id="inventorySummaryStrip"></div>
+
+          <article class="card">
+            <div class="table-controls">
+              <div class="filter-pills" id="inventoryHealthFilters" role="group" aria-label="Filter stock health">
+                <button type="button" class="filter-pill is-active" data-health="all">All Stock</button>
+                <button type="button" class="filter-pill" data-health="healthy">Healthy</button>
+                <button type="button" class="filter-pill" data-health="low">Low Stock</button>
+                <button type="button" class="filter-pill" data-health="out">Out of Stock</button>
+              </div>
+              <div class="table-controls-right">
+                <div class="inline-search">
+                  <i data-lucide="search"></i>
+                  <input type="search" id="inventorySearchInput" placeholder="Search SKU or product..." aria-label="Search inventory">
+                </div>
+                <select id="inventoryWarehouseFilter" class="form-select" aria-label="Filter by warehouse">
+                  <option value="all">All Warehouses</option>
+                  <option value="US-East">US-East Hub</option>
+                  <option value="US-West">US-West Hub</option>
+                  <option value="EU-Central">EU-Central Hub</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Product &amp; SKU</th>
+                    <th>Category</th>
+                    <th>Warehouse</th>
+                    <th>Current Stock</th>
+                    <th>Reorder Pt</th>
+                    <th>Status</th>
+                    <th class="text-right">Stock Movement</th>
+                  </tr>
+                </thead>
+                <tbody id="inventoryTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <!-- Inventory Activity History -->
+          <article class="card">
+            <div class="card-header card-header--wrap">
+              <div class="card-header-text">
+                <h3 class="card-title">Inventory Activity History</h3>
+                <p class="card-subtitle">Live audit log of stock-in receipts, stock-out dispatches, and adjustments</p>
+              </div>
+              <div class="filter-pills" id="inventoryHistoryFilters" role="group" aria-label="Filter inventory history">
+                <button type="button" class="filter-pill is-active" data-history-type="all">All Activity</button>
+                <button type="button" class="filter-pill" data-history-type="Stock In">Stock In</button>
+                <button type="button" class="filter-pill" data-history-type="Stock Out">Stock Out</button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Product &amp; SKU</th>
+                    <th>Type</th>
+                    <th>Qty Change</th>
+                    <th>New Balance</th>
+                    <th>Warehouse</th>
+                    <th>Reference / Reason</th>
+                  </tr>
+                </thead>
+                <tbody id="inventoryHistoryBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- =========================================================
+             VIEW 4: PRODUCTS MANAGEMENT
+             ========================================================= -->
+        <section class="view-section" id="view-products" aria-labelledby="productsHeading" hidden>
+          <div class="section-toolbar">
+            <div class="section-toolbar-left">
+              <h2 class="section-heading" id="productsHeading">Products Management</h2>
+              <p class="section-subtitle">Manage catalog SKUs, unit pricing, available stock, and product records</p>
+            </div>
+            <div class="section-toolbar-actions">
+              <div class="segmented-control" id="productsViewModeToggle" role="group" aria-label="Products layout mode">
+                <button type="button" class="seg-btn is-active" data-products-layout="table">Table</button>
+                <button type="button" class="seg-btn" data-products-layout="grid">Cards</button>
+              </div>
+              <button type="button" class="btn btn-primary" id="productsAddBtn">
+                <i data-lucide="plus"></i>
+                <span>Add Product</span>
+              </button>
+            </div>
+          </div>
+
+          <article class="card">
+            <div class="table-controls">
+              <div class="filter-pills" id="productsCategoryFilters" role="group" aria-label="Filter products by category">
+                <button type="button" class="filter-pill is-active" data-category="all">All Categories</button>
+                <button type="button" class="filter-pill" data-category="Peripherals">Peripherals</button>
+                <button type="button" class="filter-pill" data-category="Audio">Audio</button>
+                <button type="button" class="filter-pill" data-category="Connectivity">Connectivity</button>
+                <button type="button" class="filter-pill" data-category="Furniture">Furniture</button>
+                <button type="button" class="filter-pill" data-category="Storage">Storage</button>
+                <button type="button" class="filter-pill" data-category="Workspace">Workspace</button>
+              </div>
+              <div class="table-controls-right">
+                <div class="inline-search">
+                  <i data-lucide="search"></i>
+                  <input type="search" id="productsSearchInput" placeholder="Search name, SKU, or category..." aria-label="Search products">
+                </div>
+              </div>
+            </div>
+
+            <div class="table-responsive" id="productsTableWrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Available Stock</th>
+                    <th>Units Sold</th>
+                    <th class="text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <div class="products-catalog-grid" id="productsCatalogContainer" hidden></div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 5: DEMAND FORECASTING (AI DEMO MODULE)
+             ========================================================= -->
+        <section class="view-section" id="view-forecasting" aria-labelledby="forecastingHeading" hidden>
+          <div class="section-toolbar">
+            <div class="section-toolbar-left">
+              <div class="card-title-row">
+                <h2 class="section-heading" id="forecastingHeading">AI Demand Forecasting</h2>
+                <span class="status-pill status-pill--accent">Sample / Demo Predictions</span>
+              </div>
+              <p class="section-subtitle">Predicted product demand, sales trend curves, and intelligent restock recommendations</p>
+            </div>
+            <div class="section-toolbar-actions">
+              <select id="forecastSkuSelect" class="form-select" aria-label="Select SKU for forecast"></select>
+              <div class="segmented-control" id="forecastHorizonTabs" role="group" aria-label="Forecast horizon">
+                <button type="button" class="seg-btn is-active" data-horizon="30d">30D</button>
+                <button type="button" class="seg-btn" data-horizon="60d">60D</button>
+                <button type="button" class="seg-btn" data-horizon="90d">90D</button>
+              </div>
+              <button type="button" class="btn btn-secondary" id="exportForecastBtn">
+                <i data-lucide="download"></i>
+                <span>Export Forecast CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="demo-banner" role="note">
+            <div class="demo-banner-icon">
+              <i data-lucide="sparkles"></i>
+            </div>
+            <div class="demo-banner-content">
+              <strong>Sample / Demo Forecast Mode</strong>
+              <span>All demand predictions, confidence intervals, and restock quantities shown on this page are simulated sample projections for UI demonstration until a live machine learning model is connected.</span>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="forecastKpiGrid">
+            <article class="kpi-card">
+              <div class="kpi-card-top">
+                <span class="kpi-label">Predicted 30D Demand</span>
+                <span class="kpi-icon kpi-icon--indigo"><i data-lucide="trending-up"></i></span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="fcProjectedDemand">2,480</strong>
+                <span class="trend-pill trend-pill--up"><span>+18.4%</span></span>
+              </div>
+              <p class="kpi-meta" id="fcProjectedMeta">Sample units across tracked SKUs</p>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-card-top">
+                <span class="kpi-label">Suggested Restock Qty</span>
+                <span class="kpi-icon kpi-icon--amber"><i data-lucide="boxes"></i></span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="fcSuggestedQty">0</strong>
+                <span class="trend-pill trend-pill--warn"><span id="fcRestockSkuCount">0 SKUs</span></span>
+              </div>
+              <p class="kpi-meta">To cover next 30 days + safety buffer</p>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-card-top">
+                <span class="kpi-label">Fast-Selling Leaders</span>
+                <span class="kpi-icon kpi-icon--emerald"><i data-lucide="flame"></i></span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-value" id="fcFastMoverCount">4</strong>
+                <span class="trend-pill trend-pill--up"><span>High Velocity</span></span>
+              </div>
+              <p class="kpi-meta">SKUs exceeding 25 units/week run rate</p>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-card-top">
+                <span class="kpi-label">Demo Model Confidence</span>
+                <span class="kpi-icon kpi-icon--sky"><i data-lucide="cpu"></i></span>
+              </div>
+              <div class="kpi-value-row">
+                <strong class="kpi-value">91.4%</strong>
+                <span class="trend-pill trend-pill--up"><span>Sample ML</span></span>
+              </div>
+              <p class="kpi-meta">Simulated seasonal &amp; trend baseline</p>
+            </article>
+          </div>
+
+          <div class="charts-grid">
+            <article class="card chart-card">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <div class="card-title-row">
+                    <h3 class="card-title">Predicted Product Demand</h3>
+                    <span class="status-pill status-pill--accent">Sample Data</span>
+                  </div>
+                  <p class="card-subtitle" id="forecastDemandSubtitle">Historical baseline vs projected unit demand</p>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="forecastDemandChart" aria-label="Predicted Product Demand Chart"></canvas>
+              </div>
+            </article>
+
+            <article class="card chart-card">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <div class="card-title-row">
+                    <h3 class="card-title">Sales Trend Velocity</h3>
+                    <span class="status-pill status-pill--info">Sample Projection</span>
+                  </div>
+                  <p class="card-subtitle">Weekly demand trajectory vs seasonal index</p>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="forecastTrendChart" aria-label="Sales Trend Visualization Chart"></canvas>
+              </div>
+            </article>
+          </div>
+
+          <div class="operations-grid">
+            <article class="card">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <h3 class="card-title">Suggested Restocking Quantities</h3>
+                  <p class="card-subtitle">Demo AI replenishment plan based on stock coverage vs predicted demand</p>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Product &amp; SKU</th>
+                      <th>Current Stock</th>
+                      <th>Est. 30D Demand</th>
+                      <th>Stock Cover</th>
+                      <th>Suggested Restock</th>
+                      <th class="text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="forecastRestockTableBody"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <h3 class="card-title">Fast-Selling Products</h3>
+                  <p class="card-subtitle">Top velocity SKUs ranked by daily run rate (sample data)</p>
+                </div>
+              </div>
+              <div class="top-products-list" id="fastSellingList"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 6: ANALYTICS & REPORTS
+             ========================================================= -->
+        <section class="view-section" id="view-analytics" aria-labelledby="analyticsHeading" hidden>
+          <div class="section-toolbar">
+            <div class="section-toolbar-left">
+              <h2 class="section-heading" id="analyticsHeading">Analytics &amp; Reports</h2>
+              <p class="section-subtitle">Revenue performance, monthly sales, order statistics, and downloadable CSV reports</p>
+            </div>
+            <div class="section-toolbar-actions">
+              <button type="button" class="btn btn-secondary" id="exportAnalyticsBtn">
+                <i data-lucide="download"></i>
+                <span>Orders CSV</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="exportProductsCsvBtn">
+                <i data-lucide="file-spreadsheet"></i>
+                <span>Product Performance CSV</span>
+              </button>
+              <button type="button" class="btn btn-primary" id="exportInventoryCsvBtn">
+                <i data-lucide="download"></i>
+                <span>Inventory Valuation CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="summary-strip" id="analyticsOrderStatsStrip"></div>
+
+          <div class="charts-grid">
+            <article class="card chart-card">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <h3 class="card-title">Revenue &amp; Profit Trajectory</h3>
+                  <p class="card-subtitle">Annual gross revenue vs net profit breakdown</p>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="analyticsRevenueChart" aria-label="Analytics Revenue Chart"></canvas>
+              </div>
+            </article>
+
+            <article class="card chart-card">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <h3 class="card-title">Monthly Sales Comparison</h3>
+                  <p class="card-subtitle">Monthly order revenue output across 2026</p>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="analyticsMonthlyChart" aria-label="Analytics Monthly Sales Chart"></canvas>
+              </div>
+            </article>
+          </div>
+
+          <div class="analytics-charts-grid">
+            <article class="card chart-card">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <h3 class="card-title">Sales by Channel</h3>
+                  <p class="card-subtitle">Direct Storefront vs B2B &amp; Marketplaces</p>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap chart-canvas-wrap--sm">
+                <canvas id="channelChart" aria-label="Sales by Channel Doughnut Chart"></canvas>
+              </div>
+            </article>
+
+            <article class="card chart-card">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <h3 class="card-title">Revenue by Category</h3>
+                  <p class="card-subtitle">Gross sales distribution across product lines</p>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap chart-canvas-wrap--sm">
+                <canvas id="categoryChart" aria-label="Revenue by Category Bar Chart"></canvas>
+              </div>
+            </article>
+
+            <article class="card chart-card">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <h3 class="card-title">Order Statistics Mix</h3>
+                  <p class="card-subtitle">Live distribution across active order pipeline</p>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap chart-canvas-wrap--sm">
+                <canvas id="fulfillmentChart" aria-label="Order Status Distribution Chart"></canvas>
+              </div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-header">
+              <div class="card-header-text">
+                <h3 class="card-title">Product Performance Report</h3>
+                <p class="card-subtitle">SKU unit volume, gross sales, profit margin, and stock status</p>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Product &amp; SKU</th>
+                    <th>Category</th>
+                    <th>Units Sold</th>
+                    <th>Unit Price</th>
+                    <th>Gross Revenue</th>
+                    <th>Profit Margin</th>
+                    <th>Stock Health</th>
+                  </tr>
+                </thead>
+                <tbody id="analyticsProductPerfBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div class="card-header-text">
+                <h3 class="card-title">Category Performance Matrix</h3>
+                <p class="card-subtitle">Live catalog stock valuation and units sold per category</p>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Active SKUs</th>
+                    <th>Units in Stock</th>
+                    <th>Total Units Sold</th>
+                    <th>Inventory Value</th>
+                    <th>Gross Revenue</th>
+                  </tr>
+                </thead>
+                <tbody id="analyticsCategoryTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- =========================================================
+             VIEW 7: CUSTOMERS MANAGEMENT
+             ========================================================= -->
+        <section class="view-section" id="view-customers" aria-labelledby="customersHeading" hidden>
+          <div class="section-toolbar">
+            <div class="section-toolbar-left">
+              <h2 class="section-heading" id="customersHeading">Customer Management</h2>
+              <p class="section-subtitle">Customer directory, contact profiles, and order history (sample data)</p>
+            </div>
+          </div>
+
+          <div class="summary-strip" id="customersSummaryStrip"></div>
+
+          <article class="card">
+            <div class="table-controls">
+              <div class="filter-pills" id="customerTierFilters" role="group" aria-label="Filter customers by tier">
+                <button type="button" class="filter-pill is-active" data-tier="all">All Tiers</button>
+                <button type="button" class="filter-pill" data-tier="VIP">VIP</button>
+                <button type="button" class="filter-pill" data-tier="Repeat">Repeat</button>
+                <button type="button" class="filter-pill" data-tier="New">New</button>
+              </div>
+              <div class="table-controls-right">
+                <div class="inline-search">
+                  <i data-lucide="search"></i>
+                  <input type="search" id="customersSearchInput" placeholder="Search name, email, phone, region..." aria-label="Search customers">
+                </div>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Contact Info</th>
+                    <th>Location</th>
+                    <th>Tier</th>
+                    <th>Orders</th>
+                    <th>Lifetime Spend</th>
+                    <th class="text-right">Profile</th>
+                  </tr>
+                </thead>
+                <tbody id="customersTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- =========================================================
+             VIEW 7: SUPPLIERS
+             ========================================================= -->
+        <section class="view-section" id="view-suppliers" aria-labelledby="suppliersHeading" hidden>
+          <div class="section-toolbar">
+            <div class="section-toolbar-left">
+              <h2 class="section-heading" id="suppliersHeading">Suppliers &amp; Procurement</h2>
+              <p class="section-subtitle">Manage vendor SLAs, lead times, and purchase order replenishment</p>
+            </div>
+          </div>
+
+          <article class="card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Supplier</th>
+                    <th>Primary Category</th>
+                    <th>Lead Time</th>
+                    <th>On-Time SLA</th>
+                    <th>Supplied SKUs</th>
+                    <th>Status</th>
+                    <th class="text-right">Procurement</th>
+                  </tr>
+                </thead>
+                <tbody id="suppliersTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- =========================================================
+             VIEW 8: SETTINGS
+             ========================================================= -->
+        <section class="view-section" id="view-settings" aria-labelledby="settingsHeading" hidden>
+          <div class="section-toolbar">
+            <div class="section-toolbar-left">
+              <h2 class="section-heading" id="settingsHeading">Settings &amp; Preferences</h2>
+              <p class="section-subtitle">Manage operator profile, notification preferences, theme settings, and demo data</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <!-- Profile Settings UI -->
+            <article class="card settings-card">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <h3 class="card-title">Profile Settings</h3>
+                  <p class="card-subtitle">Administrator identity &amp; workspace assignment</p>
+                </div>
+              </div>
+              <form id="settingsProfileForm" class="settings-form-body">
+                <div class="profile-settings-head">
+                  <img src="assets/images/avatar-admin.svg" alt="Operator avatar" class="profile-settings-avatar">
+                  <div>
+                    <strong class="setting-title" id="settingsProfilePreviewName">Alex Mercer</strong>
+                    <span class="setting-desc" id="settingsProfilePreviewRole">Ops Director • US-East Hub</span>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label class="form-label" for="settingsProfileName">Full Name</label>
+                    <input type="text" id="settingsProfileName" class="form-input" value="Alex Mercer" required>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="settingsProfileRole">Job Title</label>
+                    <input type="text" id="settingsProfileRole" class="form-input" value="Ops Director" required>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="settingsProfileEmail">Work Email</label>
+                    <input type="email" id="settingsProfileEmail" class="form-input" value="alex.mercer@nexstock.io" required>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="settingsProfileWarehouse">Primary Hub</label>
+                    <select id="settingsProfileWarehouse" class="form-select">
+                      <option value="US-East">US-East Hub</option>
+                      <option value="US-West">US-West Hub</option>
+                      <option value="EU-Central">EU-Central Hub</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="settings-form-actions">
+                  <button type="submit" class="btn btn-primary btn-sm">Save Profile Changes</button>
+                </div>
+              </form>
+            </article>
+
+            <!-- Theme & Display Settings -->
+            <article class="card settings-card">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <h3 class="card-title">Theme &amp; Display</h3>
+                  <p class="card-subtitle">Customize dashboard look and numeric display</p>
+                </div>
+              </div>
+              <div class="settings-body">
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <strong class="setting-title">Interface Theme</strong>
+                    <span class="setting-desc">Switch between crisp Light mode and low-glare Dark mode</span>
+                  </div>
+                  <div class="segmented-control" id="settingsThemeControl">
+                    <button type="button" class="seg-btn is-active" data-theme-choice="light">Light</button>
+                    <button type="button" class="seg-btn" data-theme-choice="dark">Dark</button>
+                  </div>
+                </div>
+
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <strong class="setting-title">Display Currency</strong>
+                    <span class="setting-desc">Applies live conversion display across revenue &amp; pricing</span>
+                  </div>
+                  <select id="settingsCurrencySelect" class="form-select" aria-label="Display currency">
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                  </select>
+                </div>
+
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <strong class="setting-title">Compact Table Density</strong>
+                    <span class="setting-desc">Tighter vertical spacing for high-volume order review</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="settingsCompactToggle">
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+              </div>
+            </article>
+
+            <!-- Notification Preferences -->
+            <article class="card settings-card">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <h3 class="card-title">Notification Preferences</h3>
+                  <p class="card-subtitle">Control stock alerts, order notifications, and toast confirmations</p>
+                </div>
+              </div>
+              <div class="settings-body">
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <strong class="setting-title">Low-Stock &amp; Stockout Alerts</strong>
+                    <span class="setting-desc">Notify immediately when SKU stock drops below reorder point</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="settingsNotifLowStock" checked>
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <strong class="setting-title">New Order Notifications</strong>
+                    <span class="setting-desc">Log incoming enterprise and D2C orders in the alert tray</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="settingsNotifOrders" checked>
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <strong class="setting-title">Demand Spike Forecast Alerts</strong>
+                    <span class="setting-desc">Highlight high-velocity SKUs in sample forecasting reports</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="settingsNotifForecast" checked>
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <strong class="setting-title">Toast Action Confirmations</strong>
+                    <span class="setting-desc">Show live confirmation banners when stock or orders update</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="settingsToastsToggle" checked>
+                    <span class="switch-slider"></span>
+                  </label>
+                </div>
+              </div>
+            </article>
+
+            <!-- Workspace Data & Exports -->
+            <article class="card settings-card">
+              <div class="card-header">
+                <div class="card-header-text">
+                  <h3 class="card-title">Reports &amp; Demo Storage</h3>
+                  <p class="card-subtitle">Download CSV snapshots or restore original sample business state</p>
+                </div>
+              </div>
+              <div class="settings-body">
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <strong class="setting-title">Export Orders Snapshot</strong>
+                    <span class="setting-desc">Download current orders and fulfillment metrics as CSV</span>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" id="settingsExportBtn">
+                    <i data-lucide="download"></i>
+                    <span>Orders CSV</span>
+                  </button>
+                </div>
+
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <strong class="setting-title">Export Inventory Ledger</strong>
+                    <span class="setting-desc">Download current stock valuation across all warehouse hubs</span>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" id="settingsExportInvBtn">
+                    <i data-lucide="file-spreadsheet"></i>
+                    <span>Inventory CSV</span>
+                  </button>
+                </div>
+
+                <div class="setting-row">
+                  <div class="setting-info">
+                    <strong class="setting-title">Reset Sample Business Data</strong>
+                    <span class="setting-desc">Restore original products, orders, stock levels, and notifications</span>
+                  </div>
+                  <button type="button" class="btn btn-danger-outline btn-sm" id="settingsResetBtn">
+                    <i data-lucide="rotate-ccw"></i>
+                    <span>Reset Data</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Accessible Modal Shell -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal" id="appModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="modalTitle">Modal Title</h2>
+          <p class="modal-subtitle" id="modalSubtitle"></p>
+        </div>
+        <button type="button" class="icon-btn" id="modalCloseBtn" aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- External Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <!-- Application Scripts -->
+  <script src="js/charts.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
